@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báscula Digital Inteligente | ESP32 + BLE + IA</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">⚖️</div>
+      <div>
+        <h1>Báscula Digital Inteligente</h1>
+        <p class="subtitle">ESP32-S3 · Bluetooth Low Energy · Recomendaciones con Gemini IA</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span id="bleStatusBadge" class="badge badge-offline">BLE: Desconectado</span>
+      <button id="btnConnectBle" class="btn btn-primary">Conectar Báscula BLE</button>
+      <button id="btnDisconnectBle" class="btn btn-secondary hidden">Desconectar</button>
+      <button id="btnDemoMeasure" class="btn btn-outline" title="Simular medición sin hardware">Simular Medición</button>
+      <button id="btnOpenSettings" class="btn btn-outline">⚙️ IA / API Key</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Alerta de compatibilidad Web Bluetooth -->
+    <div id="bleSupportAlert" class="alert alert-warning hidden">
+      Tu navegador no soporta <strong>Web Bluetooth</strong> o no estás en <code>http://localhost</code>. Usa <strong>Google Chrome</strong> o <strong>Microsoft Edge</strong> abriendo <code>http://localhost:8080</code>.
+    </div>
+
+    <!-- Fila superior: Medición en vivo + Perfil -->
+    <section class="grid-2">
+      <!-- Tarjeta de báscula en vivo -->
+      <article class="card scale-card">
+        <div class="card-header">
+          <h2>Medición en Tiempo Real</h2>
+          <span id="stabilityBadge" class="badge badge-neutral">Esperando lectura</span>
+        </div>
+
+        <div class="weight-display">
+          <span id="weightValue" class="weight-number">0.00</span>
+          <span class="weight-unit">kg</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <span class="metric-label">IMC</span>
+            <strong id="bmiValue" class="metric-value">--</strong>
+            <small id="bmiCategory" class="metric-sub">--</small>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">% Grasa Corporal</span>
+            <strong id="fatValue" class="metric-value">-- %</strong>
+            <small class="metric-sub">Estimación Deurenberg</small>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">% Agua / Líquidos</span>
+            <strong id="waterValue" class="metric-value">-- %</strong>
+            <small class="metric-sub">Estimación Watson</small>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">% Masa Muscular</span>
+            <strong id="muscleValue" class="metric-value">-- %</strong>
+            <small class="metric-sub">Estimación magra</small>
+          </div>
+        </div>
+
+        <div class="scale-controls">
+          <button id="btnTare" class="btn btn-secondary" disabled>Tara (Poner en 0)</button>
+          <div class="cal-group">
+            <input id="calKnownWeight" type="number" step="0.1" min="0.1" placeholder="Peso ref (kg)" />
+            <button id="btnCalibrate" class="btn btn-secondary" disabled>Calibrar</button>
+          </div>
+        </div>
+        <p id="scaleStatusText" class="helper-text">
+          Conecta el ESP32 por BLE o usa "Simular Medición" para probar el flujo completo.
+        </p>
+      </article>
+
+      <!-- Tarjeta de perfil de usuario -->
+      <article class="card">
+        <div class="card-header">
+          <h2>Perfil del Usuario</h2>
+          <span class="badge badge-info">Contexto para IA y métricas</span>
+        </div>
+
+        <form id="profileForm" class="form-grid">
+          <div class="form-field">
+            <label for="userName">Nombre</label>
+            <input id="userName" type="text" value="David" required />
+          </div>
+          <div class="form-field">
+            <label for="userAge">Edad (años)</label>
+            <input id="userAge" type="number" min="10" max="110" value="25" required />
+          </div>
+          <div class="form-field">
+            <label for="userHeight">Estatura (cm)</label>
+            <input id="userHeight" type="number" min="100" max="230" value="170" required />
+          </div>
+          <div class="form-field">
+            <label for="userSex">Sexo biológico</label>
+            <select id="userSex">
+              <option value="M">Masculino</option>
+              <option value="F">Femenino</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="userGoal">Objetivo principal</label>
+            <select id="userGoal">
+              <option value="Mantenimiento y bienestar">Mantenimiento y bienestar</option>
+              <option value="Pérdida de grasa corporal">Pérdida de grasa corporal</option>
+              <option value="Ganancia de masa muscular">Ganancia de masa muscular</option>
+              <option value="Mejorar hidratación diaria">Mejorar hidratación diaria</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="userActivity">Nivel de actividad</label>
+            <select id="userActivity">
+              <option value="Sedentario">Sedentario</option>
+              <option value="Moderado (2-3 días/sem)" selected>Moderado (2-3 días/sem)</option>
+              <option value="Activo / Deportista (4+ días/sem)">Activo / Deportista (4+ días/sem)</option>
+            </select>
+          </div>
+          <div class="form-actions full-width">
+            <button type="submit" class="btn btn-primary">Guardar Perfil</button>
+            <label class="checkbox-inline">
+              <input id="autoAiToggle" type="checkbox" checked />
+              Generar recomendación IA automáticamente al estabilizar medición
+            </label>
+          </div>
+        </form>
+      </article>
+    </section>
+
+    <!-- Panel de Inteligencia Artificial -->
+    <section class="card ai-card">
+      <div class="card-header">
+        <div>
+          <h2>Recomendaciones Personalizadas con IA</h2>
+          <p id="aiMetaInfo" class="helper-text">Basadas en tu última medición, perfil e historial de tendencia.</p>
+        </div>
+        <div class="ai-header-actions">
+          <span id="aiLatencyBadge" class="badge badge-neutral hidden"></span>
+          <button id="btnGenerateAi" class="btn btn-primary">✨ Generar Recomendación</button>
+        </div>
+      </div>
+
+      <div id="aiOutput" class="ai-output">
+        <p class="placeholder-text">
+          Aún no se ha generado una recomendación en esta sesión. Registra o simula una medición y haz clic en <strong>"Generar Recomendación"</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Gráfica de tendencias -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Tendencia de Mediciones</h2>
+        <div class="chart-actions">
+          <button id="btnExportCsv" class="btn btn-outline btn-sm">Exportar CSV</button>
+          <button id="btnClearHistory" class="btn btn-danger btn-sm">Borrar Historial</button>
+        </div>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="trendChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Historial de mediciones y recomendaciones -->
+    <section class="grid-2">
+      <article class="card">
+        <div class="card-header">
+          <h2>Historial de Mediciones</h2>
+          <span id="historyCountBadge" class="badge badge-neutral">0 registros</span>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Peso</th>
+                <th>IMC</th>
+                <th>% Grasa</th>
+                <th>% Agua</th>
+                <th>Origen</th>
+              </tr>
+            </thead>
+            <tbody id="measurementsTableBody">
+              <tr><td colspan="6" class="empty-cell">Sin mediciones registradas aún.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h2>Historial de Recomendaciones IA</h2>
+          <span id="aiHistoryCountBadge" class="badge badge-neutral">0 reportes</span>
+        </div>
+        <div id="aiHistoryList" class="ai-history-list">
+          <p class="empty-cell">Sin reportes de IA guardados aún.</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Modal Configuración Gemini API -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Configuración de Gemini IA</h3>
+        <button id="btnCloseSettings" class="btn-icon" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label for="geminiApiKey">Google Gemini API Key</label>
+          <input id="geminiApiKey" type="password" placeholder="AIza..." autocomplete="off" />
+          <small class="helper-text">
+            Se guarda localmente en tu navegador (<code>localStorage</code>). También puedes definir <code>GEMINI_API_KEY</code> en un archivo <code>.env</code> del servidor local.
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="geminiModel">Modelo de Gemini</label>
+          <div class="inline-input-btn">
+            <select id="geminiModel">
+              <option value="gemini-3.8-flash" selected>gemini-3.8-flash (Recomendado)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+              <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+            </select>
+            <button id="btnDetectModels" type="button" class="btn btn-outline btn-sm">Detectar modelos</button>
+          </div>
+          <small id="modelDetectStatus" class="helper-text"></small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnSaveSettings" class="btn btn-primary">Guardar Configuración</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/prompts.js"></script>
+  <script defer src="js/charts.js"></script>
+  <script defer src="js/ble-client.js"></script>
+  <script defer src="js/gemini.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
