@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Términos y Condiciones | Báscula Digital Inteligente</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .terms-container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .terms-section h2 {
+      font-size: 1.05rem;
+      color: var(--primary);
+      margin-bottom: 0.6rem;
+    }
+
+    .terms-section p,
+    .terms-section li {
+      color: var(--text);
+      font-size: 0.94rem;
+      line-height: 1.65;
+    }
+
+    .terms-section p + p {
+      margin-top: 0.65rem;
+    }
+
+    .terms-section ul {
+      margin-top: 0.5rem;
+      padding-left: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .terms-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .terms-notice {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      font-size: 0.92rem;
+      color: #fde68a;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">⚖️</div>
+      <div>
+        <h1>Términos y Condiciones de Uso</h1>
+        <p class="subtitle">Báscula Digital Inteligente con ESP32, Conectividad BLE y Sistema de Recomendaciones por IA</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <a href="index.html" class="btn btn-outline">← Volver a la Báscula</a>
+    </div>
+  </header>
+
+  <main class="terms-container">
+    <div class="terms-notice">
+      <strong>Aviso importante:</strong> Esta aplicación y su prototipo de hardware constituyen un proyecto académico de carácter experimental. <strong>No es un dispositivo médico</strong> ni cuenta con certificación regulatoria sanitaria (como FDA o INVIMA).
+    </div>
+
+    <section class="card terms-section">
+      <h2>1. Objeto y Naturaleza del Proyecto</h2>
+      <p>
+        Los presentes Términos y Condiciones regulan el acceso y uso de la plataforma web y del prototipo físico
+        <strong>Báscula Digital Inteligente con ESP32, Conectividad BLE y Sistema de Recomendaciones por IA</strong>,
+        desarrollado por el Equipo de Desarrollo de Software (Programa de Ingeniería de Sistemas - Univalle) en el marco de un proyecto académico.
+      </p>
+      <p>
+        Su propósito es ofrecer una herramienta experimental que combine la medición de peso mediante un microcontrolador ESP32 y celda de carga con módulo HX711, la transmisión inalámbrica por Bluetooth Low Energy (BLE) y el análisis contextual mediante Inteligencia Artificial para brindar sugerencias generales sobre hidratación, nutrición básica y hábitos saludables.
+      </p>
+    </section>
+
+    <section class="card terms-section">
+      <h2>2. Público Objetivo y Uso Aceptado</h2>
+      <p>
+        La herramienta está dirigida al público general (personas adultas, personas en control de peso o bienestar corporal), deportistas, evaluadores académicos y usuarios de prueba que deseen visualizar métricas corporales estimadas y recomendaciones orientativas.
+      </p>
+      <ul>
+        <li>El usuario se compromete a utilizar la aplicación únicamente con fines informativos, educativos y de bienestar personal.</li>
+        <li>Las mediciones de porcentaje de grasa corporal, agua/líquidos y masa muscular son estimaciones matemáticas basadas en el peso y los datos ingresados en el perfil, no mediciones clínicas directas.</li>
+      </ul>
+    </section>
+
+    <section class="card terms-section">
+      <h2>3. Alcance y Exclusión de Grado Médico</h2>
+      <p>
+        De conformidad con el alcance definido para el proyecto, se deja constancia expresa de que:
+      </p>
+      <ul>
+        <li><strong>Sin certificación médica:</strong> Ni el prototipo físico (en acrílico o impresión 3D) ni la aplicación web poseen certificación oficial de grado médico o sanitario (FDA, INVIMA u otros organismos).</li>
+        <li><strong>No sustituye atención profesional:</strong> Las métricas mostradas y las recomendaciones generadas por Inteligencia Artificial no constituyen diagnóstico, tratamiento ni prescripción médica o nutricional. Ante cualquier condición de salud, el usuario debe consultar a un profesional de la salud o nutricionista certificado.</li>
+        <li><strong>Sin infraestructura comercial:</strong> El sistema opera de forma local/experimental y no corresponde a un producto comercial masivo ni garantiza disponibilidad continua en la nube.</li>
+      </ul>
+    </section>
+
+    <section class="card terms-section">
+      <h2>4. Limitaciones Técnicas y Riesgos Conocidos</h2>
+      <p>
+        Al utilizar esta aplicación y el prototipo asociado, el usuario comprende y acepta las siguientes limitaciones técnicas propias del hardware, la conectividad y los modelos de lenguaje:
+      </p>
+      <ul>
+        <li><strong>Hardware y calibración:</strong> Pueden presentarse variaciones, ruido eléctrico o descalibración en la celda de carga o el módulo HX711, así como reinicios o limitaciones físicas de memoria RAM/Flash del microcontrolador ESP32 que ocasionen lecturas imprecisas.</li>
+        <li><strong>Conectividad Bluetooth Low Energy (BLE):</strong> El enlace inalámbrico entre el ESP32 y el navegador web puede sufrir inestabilidad, interferencias o desconexiones, lo que podría interrumpir o perder paquetes de medición.</li>
+        <li><strong>Recomendaciones de Inteligencia Artificial:</strong> Los reportes son generados por APIs o servicios de IA externos (como Google Gemini, OpenAI u Ollama) y pueden contener imprecisiones, respuestas incompletas o "alucinaciones", además de depender de la disponibilidad y latencia del proveedor correspondiente.</li>
+      </ul>
+    </section>
+
+    <section class="card terms-section">
+      <h2>5. Privacidad y Tratamiento de Datos</h2>
+      <p>
+        La aplicación almacena el perfil del usuario, el historial de mediciones, los reportes generados y, en caso de configurarse manualmente, la clave de API de Gemini de forma local en el navegador del usuario (<code>localStorage</code>).
+      </p>
+      <p>
+        Cuando el usuario solicita una recomendación personalizada con IA, los datos del perfil y las métricas de medición se envían al proveedor del modelo de IA configurado para procesar la respuesta. El usuario es responsable de resguardar sus credenciales de API y de la veracidad de los datos ingresados en su perfil.
+      </p>
+    </section>
+
+    <section class="card terms-section">
+      <h2>6. Exención de Responsabilidad</h2>
+      <p>
+        El Equipo de Desarrollo de Software no se hace responsable por decisiones de salud, alimentación, hidratación o actividad física tomadas con base en las estimaciones de la báscula o en los textos generados por la Inteligencia Artificial, ni por daños derivados de fallas de calibración, desconexiones BLE o indisponibilidad de servicios de terceros.
+      </p>
+    </section>
+
+    <p class="terms-meta">
+      Proyecto: Báscula Digital Inteligente con ESP32, Conectividad BLE y Sistema de Recomendaciones por IA · Versión académica (2026).
+    </p>
+  </main>
+</body>
+</html>
